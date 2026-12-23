@@ -23,7 +23,7 @@ SRC   := $(RTL)/rv32i_pkg.sv $(filter-out $(RTL)/rv32i_pkg.sv,$(wildcard $(RTL)/
 CFLAGS_RV := -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -static -Wl,--no-relax,--no-warn-rwx-segments -T sw/env/link.ld -Isw/env
 VFLAGS := --binary --timing -Wall --x-initial unique --x-assign unique -CFLAGS -O0
 # Memories and registers start with random values, from a fixed seed.
-PLUS   := +verilator+rand+reset+2 +verilator+seed+1 +verilator+quiet
+PLUS   := +verilator+rand+reset+2 +verilator+seed+1
 
 # $(call sim,binary,log name,arguments): fails unless the run prints PASS
 sim = mkdir -p $(BUILD)/log; \

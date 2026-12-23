@@ -13,12 +13,15 @@ link:   j    fail
 2:      la   t1, link
         bne  t0, t1, fail
 
-        // JALR clears bit 0 of the target.
+        // JALR clears bit 0 of the target. The instruction memory ignores the
+        // low address bits, so read the PC back to see an odd value.
         li   gp, 3
         la   a0, 3f
         jalr t0, 1(a0)
         j    fail
-3:
+3:      auipc t0, 0
+        bne  t0, a0, fail
+
         // rd = rs1: the jump must use the old value.
         li   gp, 4
         la   a0, 4f

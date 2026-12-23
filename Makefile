@@ -9,7 +9,7 @@ BUILD     ?= build
 PROG      ?= build/prog
 export OBJCACHE ?= $(shell command -v ccache 2>/dev/null)
 
-UNITS  := alu regfile imm_gen branch_unit
+UNITS  := alu regfile imm_gen branch_unit decoder
 ASM    := reg imm upper load store branch jump system
 FAULTS := $(addprefix fault_,$(shell seq 1 18))
 

@@ -47,6 +47,18 @@ About three quarters of the critical path is wiring, because the 16 KB data
 memory is spread over 2048 small LUT RAMs. Not measured with Vivado yet, and
 not tested on a board.
 
+Why this chip:
+
+- The whole ECP5 flow runs on free tools, Yosys and nextpnr, so anyone can
+  repeat the measurement.
+- The data memory needs LUT RAM, which the ECP5 has.
+- The 45F is the smallest ECP5 with enough room. The next one down, the 25F,
+  has about 24000 LUTs, and this design needs 23905.
+- Speed grade 6 is the slowest one, so the clock figure is conservative.
+
+It is a chip model, not a board. The package (CABGA256) was picked freely and
+the pins are not assigned.
+
 ## Build and run
 
 Needs Verilator 5, `riscv64-unknown-elf-gcc`, GNU Make and a C++20 compiler.

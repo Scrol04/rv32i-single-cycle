@@ -17,7 +17,6 @@ instructions, one per clock cycle.
 | Official riscv-tests, rv32ui | 41 of 41 run pass, 2 skipped |
 | C demo: insertion sort of 64 integers | passes, 7741 cycles |
 | Injected RTL bugs | 14 of 14 caught |
-| LUTs, FFs, Fmax, critical path | not measured yet |
 
 Measured with Verilator 5.036 and GCC 15.1.0 (`-O2` for the demo). The cycle
 count covers the whole program, from reset to `ECALL`, and changes with the
@@ -30,6 +29,23 @@ Skipped riscv-tests:
 
 The first round of bug injection missed one bug: a JALR that does not clear
 bit 0 of its target. `sw/tests/jump.S` now checks this.
+
+### FPGA
+
+Lattice ECP5 LFE5U-45F, speed grade 6, after place and route with Yosys 0.51
+and nextpnr 0.7. The C demo is loaded in the memories.
+
+| Quantity | Result |
+|---|---|
+| LUT4 | 23905 of 43848, of which about 12500 are LUT RAM |
+| Flip-flops | 35 |
+| Block RAM | 7, for the instruction memory |
+| Fmax | 19.8 to 21.1 MHz over three placement seeds |
+| Critical path | a load: instruction memory, register file, ALU, data memory, register write |
+
+About three quarters of the critical path is wiring, because the 16 KB data
+memory is spread over 2048 small LUT RAMs. Not measured with Vivado yet, and
+not tested on a board.
 
 ## Build and run
 
@@ -52,9 +68,11 @@ If `ccache` is installed, the Makefile uses it.
 | `make mutate` | inject the bugs, takes a few minutes |
 | `make trace P=load` | print every executed instruction of one program |
 
-Synthesis, not run yet because Vivado was not available:
+Synthesis for ECP5 takes several minutes and needs Yosys and nextpnr-ecp5. The
+Vivado script has not been run yet.
 
     make programs
+    sh scripts/synth_ecp5.sh
     vivado -mode batch -source scripts/synth.tcl -tclargs PART
 
 ## Layout
@@ -65,7 +83,7 @@ Synthesis, not run yet because Vivado was not available:
 | `tb/` | self-checking testbenches |
 | `sw/tests/`, `sw/demo/` | assembly tests, C demo |
 | `sw/env/` | linker script and CSR-free `riscv_test.h` |
-| `scripts/` | bug injection, Vivado script |
+| `scripts/` | bug injection, synthesis for ECP5 and Vivado |
 | `third_party/riscv-tests` | official tests, pinned submodule |
 
 ## Limitations

@@ -35,9 +35,15 @@ for s in $SEEDS; do
   nextpnr-ecp5 --45k --package CABGA256 --speed 6 --json $OUT/cpu.json --seed "$s" \
     --freq "$FREQ" --lpf-allow-unconstrained --timing-allow-fail \
     --parallel-refine --router router2 --threads 4 \
-    --report $OUT/report_$s.json > $OUT/pnr_$s.log 2>&1 || echo "seed $s failed, see $OUT/pnr_$s.log" &
+    --report $OUT/report_$s.json > $OUT/pnr_$s.log 2>&1 || touch $OUT/failed_$s &
 done
 wait
+status=0
 for s in $SEEDS; do
-  echo "seed $s: $(grep 'Max frequency for clock' $OUT/pnr_$s.log | tail -1 | sed 's/^.*: //')"
+  if [ -e $OUT/failed_$s ]; then
+    echo "seed $s: failed, see $OUT/pnr_$s.log"; status=1
+  else
+    echo "seed $s: $(grep 'Max frequency for clock' $OUT/pnr_$s.log | tail -1 | sed 's/^.*: //')"
+  fi
 done
+exit $status

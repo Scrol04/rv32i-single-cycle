@@ -13,7 +13,7 @@ instructions, one per clock cycle.
 | Test | Result |
 |---|---|
 | Unit tests: ALU, register file, immediates, branches, decoder | 5 of 5 pass |
-| Assembly tests: 8 instruction groups, 18 fault cases | 26 of 26 pass |
+| Assembly tests: 8 instruction groups, 23 fault cases | 31 of 31 pass |
 | Official riscv-tests, rv32ui | 41 of 41 run pass, 2 skipped |
 | C demo: insertion sort of 64 integers | passes, 7741 cycles |
 | Injected RTL bugs | 14 of 14 caught |
@@ -52,8 +52,8 @@ Why this chip:
 - The whole ECP5 flow runs on free tools, Yosys and nextpnr, so anyone can
   repeat the measurement.
 - The data memory needs LUT RAM, which the ECP5 has.
-- The 45F is the smallest ECP5 with enough room. The next one down, the 25F,
-  has about 24000 LUTs, and this design needs 23905.
+- The 45F leaves room for changes. The design also places and routes on the
+  next one down, the 25F, but fills 98 % of it: 23905 of 24288 LUTs.
 - Speed grade 6 is the slowest one, so the clock figure is conservative.
 
 It is a chip model, not a board. The package (CABGA256) was picked freely and
@@ -61,14 +61,16 @@ the pins are not assigned.
 
 ## Build and run
 
-Needs Verilator 5, `riscv64-unknown-elf-gcc`, GNU Make and a C++20 compiler.
+Needs Verilator 5, `riscv64-unknown-elf-gcc`, GNU Make, Python 3 and a C++20
+compiler.
 
     git clone --recurse-submodules https://github.com/Scrol04/rv32i-single-cycle
     cd rv32i-single-cycle
     make -j4 test
 
-On Ubuntu 24.04: `sudo apt install verilator gcc-riscv64-unknown-elf`.
-On Windows, use the MSYS2 UCRT64 shell with the packages
+On Ubuntu 24.04: `sudo apt install make g++ verilator gcc-riscv64-unknown-elf`.
+On Windows, use the MSYS2 UCRT64 shell with the packages `make`,
+`mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-python`,
 `mingw-w64-ucrt-x86_64-verilator` and
 `mingw-w64-ucrt-x86_64-riscv64-unknown-elf-gcc`.
 If `ccache` is installed, the Makefile uses it.

@@ -40,6 +40,16 @@ RVTEST_CODE_BEGIN
         jalr gp, 2(a0)
 #elif CASE == 18
         .word 0x00000363        // beq x0, x0, .+6
+#elif CASE == 19
+        lw   gp, 3(a0)
+#elif CASE == 20
+        lh   gp, 3(a0)
+#elif CASE == 21
+        sw   a0, 3(a0)
+#elif CASE == 22
+        sh   a0, 1(a0)
+#elif CASE == 23
+        jalr gp, 3(a0)
 #else
 #error "unknown CASE"
 #endif

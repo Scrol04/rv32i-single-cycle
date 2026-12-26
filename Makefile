@@ -11,7 +11,7 @@ export OBJCACHE ?= $(shell command -v ccache 2>/dev/null)
 
 UNITS  := alu regfile imm_gen branch_unit decoder
 ASM    := reg imm upper load store branch jump system
-FAULTS := $(addprefix fault_,$(shell seq 1 18))
+FAULTS := $(addprefix fault_,$(shell seq 1 23))
 
 ISA_DIR  := third_party/riscv-tests/isa
 # fence_i needs Zifencei and self-modifying code; ma_data needs misaligned
@@ -30,16 +30,20 @@ sim = mkdir -p $(BUILD)/log; \
       $(1) $(PLUS) $(3) > $(BUILD)/log/$(2).log 2>&1 && grep '^PASS' $(BUILD)/log/$(2).log \
       || { cat $(BUILD)/log/$(2).log; exit 1; }
 
-.PHONY: test unit asm isa demo programs lint mutate trace clean
+.PHONY: test unit asm isa demo programs lint mutate trace clean isa-missing
 .SECONDARY:
+.DELETE_ON_ERROR:
 
 test: unit asm isa demo
 	@echo "All tests passed: $(words $(UNITS)) unit, $(words $(ASM) $(FAULTS)) assembly, $(words $(ISA)) riscv-tests, 1 C demo"
 
 unit: $(UNITS:%=unit-%)
 asm:  $(ASM:%=run-%) $(FAULTS:%=err-%)
-isa:  $(ISA:%=run-rv32ui-%)
+isa:  $(or $(ISA:%=run-rv32ui-%),isa-missing)
 demo: run-demo
+
+isa-missing:
+	@echo "missing $(ISA_DIR), run: git submodule update --init"; exit 1
 
 programs: $(patsubst %,$(PROG)/%.hex,$(ASM) $(FAULTS) $(ISA:%=rv32ui-%) demo)
 
@@ -65,7 +69,10 @@ $(PROG)/fault_%.elf: sw/tests/fault.S sw/tests/check.h $(SW_DEPS)
 	@mkdir -p $(@D)
 	@$(CROSS)gcc $(CFLAGS_RV) -DCASE=$* $< -o $@
 
-$(PROG)/rv32ui-%.elf: $(ISA_DIR)/rv32ui/%.S $(SW_DEPS)
+# The rv32ui programs include the rv64ui ones.
+ISA_DEPS := $(wildcard $(ISA_DIR)/rv64ui/*.S $(ISA_DIR)/macros/scalar/*.h)
+
+$(PROG)/rv32ui-%.elf: $(ISA_DIR)/rv32ui/%.S $(ISA_DEPS) $(SW_DEPS)
 	@mkdir -p $(@D)
 	@$(CROSS)gcc $(CFLAGS_RV) -I$(ISA_DIR)/macros/scalar $< -o $@
 

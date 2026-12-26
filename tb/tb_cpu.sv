@@ -22,6 +22,18 @@ module tb_cpu;
                dut.instr[11:7], dut.wb_data, dut.u_dmem.wstrb, dut.mem_wdata, dut.redirect);
   end
 
+  // Reset must block writes too. The pulse ends before the next clock edge, so
+  // the synchronous reset does not take effect.
+  always begin
+    @(negedge clk);
+    if (!rst) begin
+      #1 rst = 1;
+      #1 if (dut.u_regfile.we || dut.u_dmem.wstrb != 0)
+        $fatal(1, "FAIL %s: write during reset at pc=%h", hex, dut.pc);
+      rst = 0;
+    end
+  end
+
   initial begin
     if (!$value$plusargs("hex=%s", hex)) $fatal(1, "missing +hex");
     void'($value$plusargs("error=%d", want_error));

@@ -4,6 +4,7 @@ module tb_regfile;
   logic [31:0] wdata = 0, rdata1, rdata2;
   logic [31:0] model [32];
   int          errors = 0, checks = 0;
+  bit          model_valid = 0;
 
   regfile dut (.*);
 
@@ -29,8 +30,6 @@ module tb_regfile;
     #1;
     we = 0;
   endtask
-
-  bit model_valid = 0;
 
   initial begin
     model[0] = 0;

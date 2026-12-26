@@ -34,9 +34,16 @@ RVTEST_CODE_BEGIN
         sw   a1, -16(a0)
         lw   t0, -16(a0)
         CHECK(10, t0, 0x1234cdef)
-        // Last word of the data memory.
+        // Last word of the data memory. Clearing any one address bit must
+        // reach another word.
         li   a0, 0x3ffc
         sw   a1, 0(a0)
+        li   a2, 4
+        li   a3, 0x4000
+1:      xor  a4, a0, a2
+        sw   zero, 0(a4)
+        slli a2, a2, 1
+        bne  a2, a3, 1b
         lw   t0, 0(a0)
         CHECK(11, t0, 0x1234cdef)
         FINISH

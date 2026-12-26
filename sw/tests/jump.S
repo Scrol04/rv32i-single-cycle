@@ -36,4 +36,12 @@ link4:  j    fail
         jal  x0, 6f
         j    fail
 6:      bnez x0, fail
+
+        // Last word of the instruction memory. If an address bit is ignored,
+        // the fetch gets a zero word, which is illegal.
+        li   gp, 6
+        la   a0, last
+        jalr t0, 0(a0)
         FINISH
+        .org 0x3ffc
+last:   jr   t0

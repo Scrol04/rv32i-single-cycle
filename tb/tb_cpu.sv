@@ -11,7 +11,7 @@ module tb_cpu;
 
   cpu_top dut (.*);
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   always @(negedge clk) if (!rst) begin
     if (dut.stop && (dut.u_regfile.we || dut.u_dmem.wstrb != 0))
@@ -24,7 +24,7 @@ module tb_cpu;
 
   // Reset must block writes too. The pulse ends before the next clock edge, so
   // the synchronous reset does not take effect.
-  always begin
+  initial forever begin
     @(negedge clk);
     if (!rst) begin
       #1 rst = 1;

@@ -8,7 +8,7 @@ module tb_regfile;
 
   regfile dut (.*);
 
-  always #5 clk = ~clk;
+  initial forever #5 clk = ~clk;
 
   task automatic check(logic [4:0] r1, logic [4:0] r2);
     rs1 = r1; rs2 = r2;

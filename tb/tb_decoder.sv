@@ -22,7 +22,7 @@ module tb_decoder;
 
   localparam logic [31:0] M_OP = 32'h0000007f, M_F3 = 32'h0000707f, M_F7 = 32'hfe00707f, M_ALL = '1;
 
-  row_t rows [40] = '{
+  row_t rows [] = '{
     '{"lui",    M_OP,  32'h00000037, ALU_B,    IMM_U, WB_ALU, 8'b0110_0000},
     '{"auipc",  M_OP,  32'h00000017, ALU_ADD,  IMM_U, WB_ALU, 8'b1110_0000},
     '{"jal",    M_OP,  32'h0000006f, ALU_ADD,  IMM_J, WB_PC4, 8'b1110_0010},

@@ -12,7 +12,7 @@ module dmem #(
 
   initial if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
 
-  always_ff @(posedge clk)
+  always @(posedge clk)  // not always_ff: $readmemh writes mem too
     for (int i = 0; i < 4; i++)
       if (wstrb[i]) mem[addr][8*i +: 8] <= wdata[8*i +: 8];
 

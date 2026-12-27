@@ -13,13 +13,21 @@ set out    $root/build/synth
 if {![file exists $hex]} { puts "missing $hex, run: make programs"; exit 1 }
 file mkdir $out
 
-read_verilog -sv [concat $root/rtl/rv32i_pkg.sv \
-  [lsearch -all -inline -not [glob $root/rtl/*.sv] */rv32i_pkg.sv]]
-
 # The program is part of the design: with an empty instruction memory the
-# tool would remove most of the core as constant logic.
-synth_design -top cpu_top -part $part -mode out_of_context \
-  -generic "INIT_FILE=[file normalize $hex]"
+# tool would remove most of the core as constant logic. Vivado cannot set a
+# string parameter from Tcl (UG901), so a small top level does it.
+set f [open $out/top.sv w]
+puts $f "module top (input logic clk, rst, output logic halt, error);
+  cpu_top #(.INIT_FILE(\"[file normalize $hex]\")) u_cpu (.*);
+endmodule"
+close $f
+
+read_verilog -sv [list $root/rtl/rv32i_pkg.sv {*}[lsearch -all -inline -not \
+  [glob $root/rtl/*.sv] */rv32i_pkg.sv] $out/top.sv]
+synth_design -top top -part $part -mode out_of_context
+if {![llength [get_cells -hier -filter {REF_NAME =~ RAM*}]]} {
+  puts "no memory left after synthesis, the program was not loaded: $hex"; exit 1
+}
 create_clock -name clk -period $period [get_ports clk]
 opt_design
 place_design

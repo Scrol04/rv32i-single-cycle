@@ -28,7 +28,7 @@ EOF
 # run DIR TARGETS: test the RTL in DIR/rtl, leave the failed targets in DIR/failed
 run() {
   dir=$1; shift
-  make -k -j2 -O "$@" asm isa demo RTL="$dir/rtl" BUILD="$dir" > "$dir/make.log" 2>&1
+  LC_ALL=C make -k -j2 -O "$@" asm isa demo RTL="$dir/rtl" BUILD="$dir" > "$dir/make.log" 2>&1
   sed -n 's/^make.*\*\*\* \[[^]]*: \([a-z]*-[^]]*\)\] Error.*/\1/p' "$dir/make.log" | sort > "$dir/failed"
 }
 
